@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stable diary 2027</title>
+<meta name="claude:search" content="A clickable phone prototype of the Stable diary, a green cloth diary with cream pages inside a savings app. It arrives gift wrapped or opens straight on its cover, where a name is pressed in gold, then people write what they want from 2027 and a page for someone they love, with three questions and a birthday reminder. A fortune cookie and New Year wishes from the founders follow, and an address label to get the diary printed. A switch opens the earlier black leather version.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="green.css">
+</head>
+<body>
+<main>
+  <div id="frame"><div id="stage">
+    <section id="home" class="page">
+      <div class="wrap">
+        <img src="home-top.jpg" alt="Stable Money home page with net worth and investment options" width="360" height="616">
+        <button id="toProfile" class="hot" aria-label="Open profile"></button>
+        <div class="rail">
+          <button class="promo" id="homeCard"><img class="shot" alt=""><span class="txt"><b>A New Year gift with your name on it</b><i>Open your gift <svg viewBox="0 0 16 16"><path d="M3 13 13 3M5 3h8v8"/></svg></i></span></button>
+          <img class="offer" src="home-offer.jpg" alt="Year end bond fest offer">
+        </div>
+        <img src="home-bottom.jpg" alt="Total investment worth and a map of India" width="360" height="424">
+        <div class="tail"></div>
+      </div>
+    </section>
+    <img id="nav" src="home-nav.jpg" alt="Home, FD, Bonds and Passbook tabs">
+    <section id="profile" class="page" hidden>
+      <div class="wrap">
+        <img src="profile-top.jpg" alt="Profile header" width="360" height="250">
+        <button id="toHome" class="hot" aria-label="Back to home"></button>
+        <button id="toDebug" type="button">Debug</button>
+        <div class="slot"><button class="promo strip" id="profileCard"><img class="shot" alt=""><span class="txt"><small>My Stable diary</small><b></b></span></button></div>
+        <img src="profile-list.jpg" alt="Profile details and banking details" width="360" height="550">
+      </div>
+    </section>
+
+    <section id="flow" hidden aria-live="polite">
+      <div id="sky"></div>
+      <canvas id="fete" aria-hidden="true"></canvas>
+      <canvas id="gl"></canvas>
+      <button id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <h1 id="intro"></h1>
+      <p id="head"></p>
+      <button id="untie" type="button" aria-label="Pull the ribbon to open your gift"></button>
+      <div id="veil"></div>
+      <div id="sheet"></div><input id="photo" type="file" accept="image/*" hidden>
+      <div id="ideas" role="group" aria-label="Suggestions"></div>
+      <nav id="tabs" aria-label="Pages of the diary"></nav>
+      <button id="sound" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="w" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="m" d="m16 9.500 5 5m0-5-5 5"/></svg></button>
+      <button id="cookie" type="button" aria-label="Open the fortune cookie"><img class="w" src="ck.webp" alt=""><img class="l" src="ck-l.webp" alt=""><img class="r" src="ck-r.webp" alt=""><i id="crumbs" aria-hidden="true"></i><span id="slip"></span></button>
+      <p id="count" aria-live="polite"></p>
+      <div id="cta"><button id="prev" type="button" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><div id="mid"><i id="dots" aria-hidden="true"></i><button id="more" type="button">Add another person</button></div><button id="next" type="button" aria-label="Next page"><b>Print my diary</b><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
+      <p id="done"></p>
+    </section>
+    <section id="plan" class="page" hidden aria-label="Products for your goal"></section>
+    <section id="debug" hidden aria-label="Debug options"><div class="card" role="dialog" aria-modal="true" aria-labelledby="debugT"><header><h2 id="debugT">Debug options</h2><button id="debugX" type="button" aria-label="Close debug options"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+      <label>Name on the diary<input id="dName" type="text" maxlength="24" autocomplete="off" enterkeyhint="done"></label>
+      <label>Opening<select id="dOpening"><option value="gift">Gift to unwrap</option><option value="cover">Straight to the cover</option></select></label>
+      <label>Pencil<select id="dPencil"><option value="rest">Only before typing</option><option value="on">Also while typing</option><option value="off">No pencil</option></select></label>
+      <label>Sound<select id="dSound"><option value="1">On</option><option value="0">Off</option></select></label>
+      <label>User segment<select id="user2"></select></label>
+      <button id="week2" type="button">Jump to a week before the birthday</button><button id="ver2" type="button">See the black diary</button><button id="restart2" type="button" class="main">Restart from the home page</button></div></section>
+    <div id="keys" aria-hidden="true"></div>
+    <div id="bar"><span>9:41</span><svg viewBox="0 0 66 14"><path d="M1 9h2.400v4H1zM5 7h2.400v6H5zM9 4h2.400v9H9zM13 1h2.400v12H13zM22 5.800a9 9 0 0 1 12 0L28 13zM43 4h13v6H43z"/><rect class="o" x="41" y="2" width="20" height="10" rx="3"/><path d="M62.500 5.500h1.500v3h-1.500z"/></svg></div>
+  </div></div>
+  <aside><h3>Stable diary 2027</h3><p>Tap the banner on the home page and open the gift.</p>
+    <ul id="ways"><li><b>Pick a money suggestion</b>Only then does the page ask for a goal amount</li><li><b>Turn the pages</b>Tap a tab on the side, or swipe</li></ul>
+    <button id="week" type="button">A week before the birthday</button>
+    <label class="set">Opening<select id="opening"><option value="gift">Gift to unwrap</option><option value="cover">Straight to the cover</option></select></label><label class="set">Pencil<select id="pencil"><option value="rest">Only before typing</option><option value="on">Also while typing</option><option value="off">No pencil</option></select></label><label class="set">User segment<select id="user"></select></label><button id="restart" type="button">Restart</button><button id="ver" type="button">See the black diary</button></aside>
+</main>
+<script src="three.min.js"></script>
+<script src="scene.js"></script>
+<script src="wrap.js"></script>
+<script src="green-book.js"></script>
+<script src="green-pages.js"></script>
+<script src="sound.js"></script>
+<script src="green-app.js"></script>
+</body>
+</html>
