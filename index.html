@@ -2,15 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Stable diary 2027</title>
-<meta name="claude:search" content="A clickable phone prototype of the Stable diary, a green cloth diary with cream pages inside a savings app. It arrives gift wrapped or opens straight on its cover, where a name is pressed in gold, then people write what they want from 2027 and a page for someone they love, with three questions and a birthday reminder. A fortune cookie and New Year wishes from the founders follow, and an address label to get the diary printed. A switch opens the earlier black leather version.">
-<meta name="robots" content="noindex">
+<title>Stable diary</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4f1fb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stable diary">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="green.css">
 </head>
-<body>
+<body class="site">
 <main>
   <div id="frame"><div id="stage">
     <section id="home" class="page">
@@ -61,14 +67,10 @@
       <label>Pencil<select id="dPencil"><option value="rest">Only before typing</option><option value="on">Also while typing</option><option value="off">No pencil</option></select></label>
       <label>Sound<select id="dSound"><option value="1">On</option><option value="0">Off</option></select></label>
       <label>User segment<select id="user2"></select></label>
-      <button id="week2" type="button">Jump to a week before the birthday</button><button id="ver2" type="button">See the black diary</button><button id="restart2" type="button" class="main">Restart from the home page</button></div></section>
+      <button id="week2" type="button">Jump to a week before the birthday</button><button id="restart2" type="button" class="main">Restart from the home page</button></div></section>
     <div id="keys" aria-hidden="true"></div>
     <div id="bar"><span>9:41</span><svg viewBox="0 0 66 14"><path d="M1 9h2.400v4H1zM5 7h2.400v6H5zM9 4h2.400v9H9zM13 1h2.400v12H13zM22 5.800a9 9 0 0 1 12 0L28 13zM43 4h13v6H43z"/><rect class="o" x="41" y="2" width="20" height="10" rx="3"/><path d="M62.500 5.500h1.500v3h-1.500z"/></svg></div>
   </div></div>
-  <aside><h3>Stable diary 2027</h3><p>Tap the banner on the home page and open the gift.</p>
-    <ul id="ways"><li><b>Pick a money suggestion</b>Only then does the page ask for a goal amount</li><li><b>Turn the pages</b>Tap a tab on the side, or swipe</li></ul>
-    <button id="week" type="button">A week before the birthday</button>
-    <label class="set">Opening<select id="opening"><option value="gift">Gift to unwrap</option><option value="cover">Straight to the cover</option></select></label><label class="set">Pencil<select id="pencil"><option value="rest">Only before typing</option><option value="on">Also while typing</option><option value="off">No pencil</option></select></label><label class="set">User segment<select id="user"></select></label><button id="restart" type="button">Restart</button><button id="ver" type="button">See the black diary</button></aside>
 </main>
 <script src="three.min.js"></script>
 <script src="scene.js"></script>

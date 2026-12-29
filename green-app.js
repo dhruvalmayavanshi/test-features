@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id), X = Scene3D, S = X.S, frame = $('fr
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, touch = matchMedia('(pointer:coarse)').matches, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), BW = 252, BH = 352;
 // state: home, profile, intro, gift, write (a step of the first visit), show (looking through), busy, land
 // pages: me, year, p0 to p2 (the people), cal (the birthday reminder), note (from the founders), send (the address)
-const OFF = touch ? 24 : 0; document.body.classList.toggle('real', touch); // on a real phone the drawn status bar is left out, and the page moves up into its place
+const SITE = document.body.classList.contains('site'), REAL = touch || SITE, OFF = REAL ? 24 : 0, each = (ids, fn) => ids.forEach(id => $(id) && fn($(id))); document.body.classList.toggle('real', REAL); // on a real phone, and on the website, the drawn status bar is left out and the page moves up into its place
 let W = 360, H = 780, k = 1, state = 'home', page = 'me', opening = 'gift', pencil = 'rest', kept = false, near1 = false, side = 1, run = 0, live = false, skip = null, typing = false, small = false, cap = 2.4, slow = 0, ratio = 2; window.SPEED = calm ? 40 : 1;
 
 // ---------- who is looking, and what they are offered ----------
@@ -25,8 +25,8 @@ const ready1 = () => page === 'year' ? !!D.want.trim() : page[0] === 'p' ? !!D.p
 
 // ---------- layout ----------
 function layout() {
-  const vw = innerWidth, vh = innerHeight, framed = vw > 520; document.body.classList.toggle('framed', framed);
-  if (framed) { H = 844; k = Math.floor(W * Math.min(1, (vh - 40) / H)) / W; } else { if (typing && touch) { if (vh < (H - OFF) * k * .85) { small = true; settle(160); return; } if (small) { small = false; document.activeElement?.blur(); } } k = vw / W; H = Math.ceil(Math.max(560, vh / k + OFF)); }
+  const vw = innerWidth, vh = innerHeight, framed = !SITE && vw > 520; document.body.classList.toggle('framed', framed);
+  if (framed) { H = 844; k = Math.floor(W * Math.min(1, (vh - 40) / H)) / W; } else if (vw > 520) { H = 844; k = vh / (H - OFF); } else { if (typing && touch) { if (vh < (H - OFF) * k * .85) { small = true; settle(160); return; } if (small) { small = false; document.activeElement?.blur(); } } k = vw / W; H = Math.ceil(Math.max(560, vh / k + OFF)); }
   frame.style.width = W * k + 'px'; frame.style.height = Math.floor(H * k) + 'px'; stage.style.height = H + 'px'; flow.classList.toggle('short', H < 700); stage.style.transform = `translateY(${framed ? 0 : -OFF * k}px) scale(${k})`; ratio = Math.min(cap, Math.max(1.5, (devicePixelRatio || 1) * k)); X.size(W, H, ratio);
   if (state === 'write' || state === 'show') { halt(B); const t = target(); Object.assign(B, t.B); Object.assign(L, t.L); Object.assign(U, t.U); place(); } if (!live && ready) snapHome();
 }
@@ -177,7 +177,7 @@ function close() { // everything written so far is kept, and opening the diary a
   to(S, { fade: 0 }, S.fade ? 220 : 10, 'soft').then(() => { idea.rest(D.done.year); L.t = 0; S.fade = 0; to(S, { fade: 1 }, 220, 'soft'); land(card, true); });
 }
 const topBar = () => $('bar').classList.toggle('solid', state !== 'intro' && $($('home').hidden ? 'profile' : 'home').scrollTop > 6); $('home').onscroll = $('profile').onscroll = topBar;
-function fillCards() { const s = D.soon && D.people.find(p => p.m && p.d && p.up > .5); profileCard.querySelector('b').textContent = s ? `${P.own(s.who.trim())} birthday is in 7 days` : D.sent || !kept ? 'See what you wrote' : 'Finish it and we’ll print it'; profileCard.parentElement.hidden = !kept; const a = homeCard.querySelector('.txt'), go = D.done.me || D.opened; a.children[0].textContent = kept ? 'Your 2027 diary is in your profile' : go ? 'Your diary is waiting for you' : opening === 'gift' ? 'A New Year gift with your name on it' : 'A 2027 diary with your name on it'; a.children[1].firstChild.textContent = (kept ? 'See what you wrote' : go ? 'Carry on writing' : opening === 'gift' ? 'Open your gift' : 'Open your diary') + ' '; for (const id of ['week', 'week2']) $(id).disabled = !D.people.some(p => p.m && p.d && p.up > .5); }
+function fillCards() { const s = D.soon && D.people.find(p => p.m && p.d && p.up > .5); profileCard.querySelector('b').textContent = s ? `${P.own(s.who.trim())} birthday is in 7 days` : D.sent || !kept ? 'See what you wrote' : 'Finish it and we’ll print it'; profileCard.parentElement.hidden = !kept; const a = homeCard.querySelector('.txt'), go = D.done.me || D.opened; a.children[0].textContent = kept ? 'Your 2027 diary is in your profile' : go ? 'Your diary is waiting for you' : opening === 'gift' ? 'A New Year gift with your name on it' : 'A 2027 diary with your name on it'; a.children[1].firstChild.textContent = (kept ? 'See what you wrote' : go ? 'Carry on writing' : opening === 'gift' ? 'Open your gift' : 'Open your diary') + ' '; each(['week', 'week2'], e => { e.disabled = !D.people.some(p => p.m && p.d && p.up > .5); }); }
 function goTo(id) { if (live) return; for (const p of ['home', 'profile']) $(p).hidden = p !== id; $('nav').hidden = id !== 'home'; state = id; if (id === 'profile') $('profile').scrollTop = 0; topBar(); if (ready) snapHome(); }
 
 // ---------- input ----------
@@ -222,19 +222,19 @@ addEventListener('pointerup', e => { if (sx === null) return; const d = e.client
   if (Math.abs(d) < 8 && pair() && near1) return nearer(false); if (Math.abs(d) > 44 && Math.abs(d) > Math.abs(e.clientY - sy) * 1.4) d < 0 ? ready1() && page !== 'send' && forward() : lookAt(behind()); else if (Math.abs(d) < 8 && inside && x < spine) lookAt(behind()); }); // swipe to turn the page, or tap the part of the page that peeks in
 
 // ---------- options beside the phone ----------
-function panel() { for (const [id, v] of [['user', user], ['user2', user], ['opening', opening], ['dOpening', opening], ['pencil', pencil], ['dPencil', pencil], ['dSound', +Sound.on], ['dName', D.name]]) $(id).value = v; $('sound').setAttribute('aria-pressed', Sound.on); }
+function panel() { for (const [ids, v] of [[['user', 'user2'], user], [['opening', 'dOpening'], opening], [['pencil', 'dPencil'], pencil], [['dSound'], +Sound.on], [['dName'], D.name]]) each(ids, e => { e.value = v; }); $('sound').setAttribute('aria-pressed', Sound.on); }
 function reset() { still(); keys(null); document.activeElement?.blur(); for (const q in D) delete D[q]; Object.assign(D, fresh(), named ? { name: named } : {}); $('debug').hidden = true; idea.rename(); kept = typing = near1 = false; page = 'me'; Object.assign(V, { own: 0, foil: 0, goal: 0, msg: 0, show: 0, at: 0, cal: 0, focus: '' }); L.t = 0; S.fade = clip.sky = 1; for (const id of IDS) $(id).value = P.get(id); fillCards(); panel(); goTo('home'); $('home').scrollTop = 0; reveal(); snapHome(); keep(); }
 function reveal() { const h = $('home'), c = rectOf(homeCard); h.scrollTop += Math.max(0, c.y + c.h - (H - 92)); }
 function week() { if (live || !D.people.some(p => p.m && p.d && p.up > .5)) return; kept = true; D.soon = true; fillCards(); goTo('profile'); } // jumps to a week before the birthday that was added
-$('user').innerHTML = $('user2').innerHTML = USERS.map((u, i) => `<option value="${i}">${i + 1}. ${u[0]}</option>`).join(''); $('user').onchange = $('user2').onchange = e => { user = +e.target.value; reset(); }; const pencil1 = v => { pencil = v; panel(); keep(); }; $('pencil').onchange = $('dPencil').onchange = e => pencil1(e.target.value); // rest: it lies on an empty page and goes away when typing starts
-let named = ''; const open1 = v => { opening = v; reset(); }; $('opening').onchange = $('dOpening').onchange = e => open1(e.target.value); $('dSound').onchange = e => { Sound.on = e.target.value === '1'; panel(); };
+each(['user', 'user2'], s => { s.innerHTML = USERS.map((u, i) => `<option value="${i}">${i + 1}. ${u[0]}</option>`).join(''); s.onchange = () => { user = +s.value; reset(); }; }); const pencil1 = v => { pencil = v; panel(); keep(); }; each(['pencil', 'dPencil'], s => { s.onchange = () => pencil1(s.value); }); // rest: it lies on an empty page and goes away when typing starts
+let named = ''; const open1 = v => { opening = v; reset(); }; each(['opening', 'dOpening'], s => { s.onchange = () => open1(s.value); }); $('dSound').onchange = e => { Sound.on = e.target.value === '1'; panel(); };
 const debug = yes => { $('debug').hidden = !yes; if (yes) { panel(); fillCards(); $('debugX').focus({ preventScroll: true }); } else $('toDebug').focus({ preventScroll: true }); }; $('toDebug').onclick = () => debug(true); $('debugX').onclick = () => debug(false); $('debug').onclick = e => { if (e.target.id === 'debug') debug(false); }; addEventListener('keydown', e => { if (e.key === 'Escape' && !$('debug').hidden) debug(false); });
 $('dName').onchange = e => { named = clean(e.target.value); reset(); }; $('dName').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); }; // a new name starts the diary again, as it is pressed on the cover and written on the gift
 $('sound').onclick = () => { Sound.on = !Sound.on; panel(); Sound.wake(); if (Sound.on) Sound.scribble(3); };
 let landed = 0, wrote = 0; function sounds() { // the letters pressed on the cover and the details that write themselves are heard too
   const n = P.first().length + 4, f = V.foil <= 0 || V.foil >= 1 ? 0 : Math.floor(V.foil * (n + 3) - .8); if (f > landed && f <= n) Sound.press(); landed = f; const w = V.own > 0 && V.own < 1 && page === 'me' ? Math.floor(V.own * 34) : 0; if (w > wrote && (V.own * 4.4) % 1 < .8) Sound.scribble(); wrote = w; }
-$('week').onclick = $('week2').onclick = week; $('restart').onclick = $('restart2').onclick = reset;
-function version(black) { still(); $('debug').hidden = true; state = $('home').hidden ? 'profile' : 'home'; let f = $('other'); if (black && !f) { f = document.createElement('iframe'); f.id = 'other'; f.title = 'Black diary, the earlier version'; f.src = 'black.html'; document.body.append(f); } if (f) f.hidden = !black; if (!black) { layout(); snapHome(); } } $('ver').onclick = $('ver2').onclick = () => version(true); addEventListener('message', e => { if (e.data === 'green-diary') version(false); });
+each(['week', 'week2'], b => { b.onclick = week; }); each(['restart', 'restart2'], b => { b.onclick = reset; });
+function version(black) { still(); $('debug').hidden = true; state = $('home').hidden ? 'profile' : 'home'; let f = $('other'); if (black && !f) { f = document.createElement('iframe'); f.id = 'other'; f.title = 'Black diary, the earlier version'; f.src = 'black.html'; document.body.append(f); } if (f) f.hidden = !black; if (!black) { layout(); snapHome(); } } each(['ver', 'ver2'], b => { b.onclick = () => version(true); }); addEventListener('message', e => { if (e.data === 'green-diary') version(false); });
 
 // ---------- the keyboards from the design system, drawn on computers ----------
 let caps = true, layer = 'abc';
@@ -259,11 +259,11 @@ $('keys').onpointerdown = e => {
   f.dispatchEvent(new Event('input')); if (!P.F[f.id].num) { const c = !f.value; if (c !== caps || (q === ' ' && layer !== 'abc')) { caps = c; if (q === ' ') layer = 'abc'; keys('abc'); } }
 };
 for (const id of IDS) $(id).addEventListener('input', bar);
-const keep = () => window.claude?.hot?.snapshot?.(() => ({ green: 1, d: { ...D, photo: null }, user, kept, named, opening, pencil })); // a new version of this page keeps what was written
+const now1 = () => ({ green: 1, d: { ...D, photo: null }, user, kept, named, opening, pencil }), keep = () => { window.claude?.hot?.snapshot?.(now1); if (SITE) try { localStorage.setItem('stable-diary', JSON.stringify(now1())); } catch {} }; // what was written is still there after the page is closed or updated
 const fonts = Promise.all(['500 21px Denton', '400 82px "Great Vibes"', '500 23px Caveat', '400 13px "Circular Std"', '500 22px "Circular Std"'].map(f => document.fonts.load(f, 'Ag₹'))).catch(() => {});
 async function boot(d) {
   if (d?.green && Array.isArray(d.d?.people)) { user = USERS[d.user] ? d.user : 7; named = d.named || ''; opening = d.opening === 'cover' ? 'cover' : 'gift'; pencil = ['on', 'off'].includes(d.pencil) ? d.pencil : 'rest'; Object.assign(D, d.d, { photo: null }); kept = !!d.kept; for (const p of D.people) { p.smile ??= ''; p.memory ??= ''; } for (const p of D.people) p.up = p.up > .5 ? 1 : 0; V.foil = D.opened ? 1 : 0; V.own = D.done.me ? 1 : 0; tidy(); }
   X.init($('gl')); await fonts; paint(); await X.use(idea); ready = true; layout(); fillCards(); panel(); goTo('home'); reveal(); snapHome(); addEventListener('resize', layout); window.visualViewport?.addEventListener('resize', () => { if (typing && touch) settle(200); }); window.ready = true;
 }
-window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
+if (SITE) { let d; try { d = JSON.parse(localStorage.getItem('stable-diary')); } catch {} boot(d); } else window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
 }

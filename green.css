@@ -30,3 +30,5 @@
 #debug label{display:grid;grid-template-columns:minmax(0,1fr) 172px;align-items:center;gap:12px;font-size:15px;line-height:20px}#debug :is(select,input){width:100%;height:44px;padding:0 12px;border-radius:10px;border:1px solid #d9d4c8;background:#fff;color:inherit;font:400 16px "Circular Std",sans-serif;user-select:text;-webkit-user-select:text;text-overflow:ellipsis}#debug .card>button{height:46px;border-radius:10px;font-weight:500;font-size:15px;box-shadow:inset 0 0 0 1px #d9d4c8}#debug .card>button:first-of-type{margin-top:6px}#debug .main{background:#3a6b56;color:#fffdf4;box-shadow:none}#debug button:disabled{opacity:.45}#debug :focus-visible{outline:2px solid #2f6b52;outline-offset:2px}
 .real #bar{display:none} /* a real phone has its own status bar */
 #debug #user2{position:static;opacity:1;inset:auto}
+.site{overscroll-behavior:none;-webkit-text-size-adjust:100%}body.site:not(.framed){background:#f4f1fb}body.site:has(#profile:not([hidden])){background:#fff}body.site:has(#flow:not([hidden])){background:#eee3cd}
+.site #frame{background:none}
