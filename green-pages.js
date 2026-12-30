@@ -3,9 +3,12 @@
 const GreenPages = (D, L, V, type, lines) => {
   const DARK = '#26241f', GREY = '#6b6156', INK2 = '#33504a', RULE = 'rgba(150,126,74,.42)', HAND = '500 23px Caveat, "Circular Std"', clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, pen = document.createElement('canvas').getContext('2d');
   const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], LEN = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31], first = () => D.name.trim().split(' ')[0] || 'friend', her = () => D.people[V.at] || D.people[0], own = n => n + '’s', nm = () => her()?.who.trim() || 'them', ASK3 = ['smile', 'memory', 'wish'], PF = ['who', ...ASK3]; // the three questions fit anyone: family, a friend, a partner or a pet
+  const LATER = 'You can add more here later', ONE = 'What do you want from 2027?', three = () => V.plan === 'three'; // the 2027 page has two versions: one open answer, or wealth, health and family
   const F = {
     city: { k: 'me', y: 277, lh: 26, rows: 1, max: 22, font: '500 20px Caveat, "Circular Std"', ph: 'Add my city', label: 'City', ask: () => 'Which city are you in?' },
-    want: { k: 'year', y: 116, lh: 30, rows: 3, max: 90, ph: 'In your own words', label: 'What I want from 2027', ask: () => 'What do you want from 2027?' },
+    want: { k: 'year', y: 116, lh: 30, rows: 3, max: 90, ph: 'In your own words', label: 'What I want from 2027', ask: () => three() ? 'What do you want for your wealth in 2027?' : ONE },
+    health: { k: 'year', lh: 26, rows: 2, max: 46, font: '500 21px Caveat, "Circular Std"', ph: LATER, phf: '500 18px Caveat', tip: 'In your own words', label: 'What I want for my health', ask: () => 'What do you want for your health in 2027?' },
+    family: { k: 'year', lh: 26, rows: 2, max: 46, font: '500 21px Caveat, "Circular Std"', ph: LATER, phf: '500 18px Caveat', tip: 'In your own words', label: 'What I want for my family', ask: () => 'What do you want for your family in 2027?' },
     amt: { k: 'year', lh: 30, rows: 1, max: 14, num: 1, ph: 'Add an amount', label: 'Goal amount', ask: () => 'Set a goal for this' },
     who: { k: 'p', y: 134, lh: 40, rows: 1, max: 14, ph: 'What do you call them?', label: 'What I call them', font: '500 33px Caveat, "Circular Std"', phf: '500 24px Caveat', ask: () => V.at ? 'Who else is important to you?' : 'Who is the most important person in your life?' },
     smile: { k: 'p', y: 96, lh: 26, rows: 2, max: 48, ph: 'A small thing is enough', label: 'What makes them smile', ask: () => `What makes ${nm()} smile?`, line: n => `What makes ${n} smile` },
@@ -15,9 +18,10 @@ const GreenPages = (D, L, V, type, lines) => {
   }; for (const f of Object.values(F)) { f.x = f.k === 'send' ? 42 : 30; f.w = f.k === 'send' ? 168 : 192; }
   const get = id => PF.includes(id) ? her()?.[id] || '' : D[id], set = (id, v) => { if (PF.includes(id)) { const p = her(); if (p) p[id] = v; } else D[id] = v; };
   const font = f => f.font || HAND, wrap = id => { const f = F[id]; pen.font = font(f); pen.letterSpacing = '0px'; return lines(pen, get(id), f.w).slice(0, f.rows); }, rows = id => get(id).trim() ? wrap(id).length : 1;
-  const both = () => V.focus === 'amt' && V.fit, wantY = () => V.focus === 'want' || both() ? mix(F.want.y, L.fy, L.t) : F.want.y, below = () => wantY() + rows('want') * 30 + 62, at = id => id === 'amt' ? V.focus === 'amt' && !V.fit ? mix(below(), L.fy, L.t) : below() : id === 'want' ? wantY() : V.focus === id ? mix(F[id].y, L.fy, L.t) : F[id].y;
+  const shape = () => Object.assign(F.want, three() ? { lh: 26, rows: 2, max: 46, font: F.health.font } : { lh: 30, rows: 3, max: 90, font: undefined }), PARTS = [['want', 'Wealth'], ['health', 'Health'], ['family', 'Family']], parts = () => { const h = PARTS.map(([id]) => 23 + rows(id) * 26), left = 324 - 104 - h[0] - h[1] - h[2], gap = clamp(left * .42, 6, 30); let y = 104 + clamp(left * .14, 0, 10); return h.map(q => { const at = y; y += q + gap; return at; }); }, // where each part starts. The gaps close up a little when the answers are long
+    both = () => V.focus === 'amt' && V.fit, wantY = () => { const y = three() ? parts()[0] + 23 : F.want.y; return V.focus === 'want' || both() ? mix(y, L.fy, L.t) : y; }, below = () => wantY() + rows('want') * F.want.lh + 62, at = id => three() && id === 'amt' ? ['want', 'amt'].includes(V.focus) ? mix(parts()[0] - 4, V.focus === 'amt' && !V.fit ? L.fy : L.fy + rows('want') * F.want.lh + 62, L.t) : parts()[0] - 4 : id === 'health' || id === 'family' ? mix(parts()[id === 'health' ? 1 : 2] + 23, L.fy, V.focus === id ? L.t : 0) : id === 'amt' ? V.focus === 'amt' && !V.fit ? mix(below(), L.fy, L.t) : below() : id === 'want' ? wantY() : V.focus === id ? mix(F[id].y, L.fy, L.t) : F[id].y;
   const rule = (g, x, y, w, c = RULE) => { g.strokeStyle = c; g.lineWidth = .7; g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.stroke(); }, fade = (g, a, fn) => { if (a < .01) return; g.save(); g.globalAlpha *= a; fn(); g.restore(); };
-  const X = id => id === 'addr' && V.focus === id ? mix(42, 30, L.t) : F[id].x; // the address lines up with its question while it is typed
+  const X = id => id === 'addr' && V.focus === id ? mix(42, 30, L.t) : id === 'amt' && three() ? mix(112, 30, ['want', 'amt'].includes(V.focus) ? L.t : 0) : F[id].x; // the address lines up with its question while it is typed
   function field(g, id, ruled = 1) { // handwriting on ruled lines, or an example in a lighter ink
     const f = F[id], y = at(id), v = get(id).trim(), t = V.focus === id ? L.t : 0, n = Math.max(rows(id), t > .5 ? Math.min(f.rows, rows(id) + (V.goal > .5 ? 0 : 1)) : ruled) * (ruled || t > .5 ? 1 : 0); for (let i = 0; i < n; i++) rule(g, X(id), y + (i + 1) * f.lh + .5, f.w);
     if (V.focus === id) return; if (v) wrap(id).forEach((q, i) => type(g, q.trimEnd(), f.x, y + i * f.lh, f.lh, font(f), DARK)); else if (!D.sent) type(g, f.ph, f.x, y, f.lh, f.phf || font(f), 'rgba(94,82,66,.46)');
@@ -48,7 +52,14 @@ const GreenPages = (D, L, V, type, lines) => {
           const o = clamp(V.own * 4.4 - i, 0, 1); type(g, l, x, y, 14, '400 11px "Circular Std"', GREY); g.save(); g.beginPath(); g.rect(x - 4, y, (w + 8) * o, 48); g.clip(); g.font = F.city.font; g.letterSpacing = '0px'; const z = 20 * Math.min(1, w / g.measureText(v).width); type(g, v, x, y + 17, 26, `500 ${z}px Caveat, "Circular Std"`, DARK); g.restore(); }); type(g, 'City', 30, 260, 14, '400 11px "Circular Std"', GREY); });
       const o = V.focus === 'city' ? 1 : clamp(V.own * 4.4 - 3, 0, 1); g.save(); g.beginPath(); g.rect(26, 0, 200 * Math.max(o, .001), 352); g.clip(); field(g, 'city', 0); g.restore();
     },
+    year3(g) { // wealth, health and family, as the page will be printed. The goal sits beside Wealth
+      const f = V.focus, t = only(g, 'year', () => {}, ONE), o = clamp(1 - t * 2, 0, 1), y = parts(), typed = clamp(t * 2 - 1, 0, 1), money = f === 'want' || f === 'amt';
+      PARTS.forEach(([id, name], i) => { fade(g, o, () => { type(g, name, 30, y[i], 21, '500 16px Denton', DARK); if (f !== id) field(g, id); }); if (f === id) fade(g, t > .5 ? typed * V.sw : o, () => field(g, id)); });
+      if (f !== 'amt' && (D.amt || (D.want.trim() && !D.sent))) fade(g, o, () => D.amt ? type(g, D.amt, 222, y[0] - 3, 26, HAND.replace('23px', '21px'), DARK, 'right') : type(g, 'Add a goal', 222, y[0], 21, '500 18px Caveat', 'rgba(94,82,66,.5)', 'right'));
+      if (f === 'amt' && V.fit) fade(g, typed, () => field(g, 'want')); if (money && (f === 'amt' || V.fit)) fade(g, typed * V.goal, () => { const q = at('amt'); if (V.fit) type(g, 'Set a goal for this', 30, q - 31, 24, '500 16px Denton', DARK); field(g, 'amt'); if (V.note && V.fit !== 1) type(g, V.note, 30, q + 38, 16, '400 12px "Circular Std"', GREY); });
+    },
     year(g) {
+      if (three()) return draw.year3(g);
       only(g, 'year', () => {}, F.want.ask()); const goal = V.goal, amt = V.focus === 'amt' && !V.fit ? L.t : 0, tight = V.focus === 'want' && !V.fit ? L.t : 0; fade(g, clamp(1 - amt * 2, 0, 1), () => field(g, 'want', goal > .5 ? 1 : 3)); /* with too little room for both, only the amount is in view while it is typed */
       fade(g, goal * (1 - tight), () => { const y = at('amt'); fade(g, clamp(1 - amt * 2, 0, 1), () => type(g, 'Set a goal for this', 30, y - 31, 24, '500 16px Denton', DARK)); field(g, 'amt'); if (V.note && !D.sent) fade(g, V.fit === 1 && ['want', 'amt'].includes(V.focus) ? 1 - L.t : 1, () => type(g, V.note, 30, y + 38, 16, '400 12px "Circular Std"', GREY)); });
     },
@@ -85,9 +96,9 @@ const GreenPages = (D, L, V, type, lines) => {
     g.save(); g.translate(17.5, y + h / 2); g.rotate(Math.PI / 2); let z = 10; g.font = `500 ${z}px "Circular Std"`; const W = g.measureText(t).width; if (W > h - 16) z *= (h - 16) / W; type(g, t, 0, -7, 14, `500 ${z}px "Circular Std"`, on ? DARK : 'rgba(34,54,40,.85)', 'center', '.1px'); g.restore();
   });
   function typing(id, ty, end) { // the question stays at the top in small, and the field sits below it with more open paper under it than over it
-    const year = id === 'want' || id === 'amt', q = small(year ? 'want' : id), from = ty + q.n * LH + 20, all = rows('want') * 30 + 62 + 30; V.fit = !year ? 0 : from + all + 32 < end && V.note ? 2 : from + all + 6 < end ? 1 : 0; // 2 is room for the goal and its note, 1 for the goal alone
+    const year = id === 'want' || id === 'amt', q = small(year ? 'want' : id), from = ty + q.n * LH + 20, all = rows('want') * F.want.lh + 62 + 30; V.fit = !year ? 0 : from + all + 32 < end && V.note ? 2 : from + all + 6 < end ? 1 : 0; // 2 is room for the goal and its note, 1 for the goal alone
     const y0 = id === 'amt' && !V.fit ? ty + small(id).n * LH + 20 : from, h = V.fit && (id === 'amt' || V.goal > .5) ? all : rows(id) * F[id].lh; return { t: 1, ty, fy: Math.max(y0 - 12, Math.min(y0, end - h - 6)) }; // the field always starts at the same distance under its question
   }
   const tip = id => { const f = F[id], v = get(id), r = v.trim() ? wrap(id) : ['']; pen.font = font(f); return [X(id) + pen.measureText(r[r.length - 1]).width + 4, at(id) + (r.length - .28) * f.lh]; }; // where the pencil writes
-  return { F, draw, get, set, rows, at, X, font, typing, tip, ASK3, PF, TAB, tabH, MON, LEN, first, own };
+  return { F, draw, get, set, rows, at, X, font, typing, shape, tip, ASK3, PF, TAB, tabH, MON, LEN, first, own };
 };
